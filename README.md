@@ -75,5 +75,14 @@ python examples/data_processing.py
 1. **simple_spider.py**: 基础爬虫，演示如何提取网页标题和链接
 2. **blog_spider.py**: 爬取博客文章，包括标题、作者、日期和内容
 3. **ecommerce_spider.py**: 爬取电商产品信息，包括价格、评分等
+4. **data_processing.py**: 数据处理和导出管道，支持多种格式
+5. **items.py**: 数据模型定义和处理管道
 
 每个示例都包含详细的中文注释，帮助你理解Scrapy的工作原理。
+
+## 注意事项
+
+- 运行爬虫前请确保已安装所有依赖：`pip install -r requirements.txt`
+- 爬虫会自动创建 `output/` 目录来保存数据
+- 如果遇到网络问题，可以增加下载延迟：`scrapy runspider simple_spider.py -s DOWNLOAD_DELAY=2`
+- 目标网站可能有访问限制，请合理使用爬虫
