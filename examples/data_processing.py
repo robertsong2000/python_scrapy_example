@@ -478,16 +478,8 @@ def run_sample_spider():
     
     process = CrawlerProcess(settings={
         'USER_AGENT': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        'ITEM_PIPELINES': {
-            '__main__.JsonPipeline': 300,
-            '__main__.CsvPipeline': 400,
-            '__main__.ExcelPipeline': 500,
-            '__main__.DatabasePipeline': 600,
-        },
-        'JSON_OUTPUT_FILE': '../output/sample_data.json',
-        'CSV_OUTPUT_FILE': '../output/sample_data.csv',
-        'EXCEL_OUTPUT_FILE': '../output/sample_data.xlsx',
-        'DATABASE_FILE': '../output/sample_data.db',
+        'FEED_FORMAT': 'json',
+        'FEED_URI': '../output/sample_data.json',
     })
     
     process.crawl(create_sample_spider())

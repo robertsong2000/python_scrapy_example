@@ -502,16 +502,8 @@ def run_full_pipeline_spider():
     
     process = CrawlerProcess(settings={
         'USER_AGENT': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        'ITEM_PIPELINES': {
-            '__main__.ValidationPipeline': 100,
-            '__main__.DeduplicationPipeline': 200,
-            '__main__.TextProcessingPipeline': 300,
-            '__main__.ImageProcessingPipeline': 400,
-            '__main__.DataEnrichmentPipeline': 500,
-            '__main__.SEOAnalysisPipeline': 600,
-            '__main__.JsonPipeline': 700,
-        },
-        'JSON_OUTPUT_FILE': '../output/full_pipeline_data.json',
+        'FEED_FORMAT': 'json',
+        'FEED_URI': '../output/full_pipeline_data.json',
     })
     
     process.crawl(create_spider_with_pipelines())

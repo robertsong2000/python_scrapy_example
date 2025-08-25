@@ -433,9 +433,6 @@ def run_ecommerce_spider():
         'CONCURRENT_REQUESTS': 8,
         'AUTOTHROTTLE_ENABLED': True,
         'HTTPCACHE_ENABLED': True,
-        'ITEM_PIPELINES': {
-            '__main__.EcommercePipeline': 300,
-        }
     })
     
     process.crawl(EcommerceSpider)

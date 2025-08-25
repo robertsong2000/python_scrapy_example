@@ -205,9 +205,6 @@ def run_blog_spider():
         'CONCURRENT_REQUESTS': 8,
         'AUTOTHROTTLE_ENABLED': True,
         'HTTPCACHE_ENABLED': True,
-        'ITEM_PIPELINES': {
-            '__main__.BlogPipeline': 300,
-        }
     })
     
     process.crawl(BlogSpider)
