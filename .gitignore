@@ -170,3 +170,7 @@ HTTPCache/
 
 # Downloaded files
 downloads/
+
+# Test files and resources
+"Test Feature Set CAPL Functions_files/"
+Test\ Feature\ Set\ CAPL\ Functions_files/
