@@ -5,46 +5,69 @@
 ## 项目结构
 
 ```
-scrapy_examples/
+python_scrapy_example/
+├── README.md                    # 项目说明
+├── requirements.txt            # 依赖包
 ├── scrapy.cfg                 # Scrapy配置文件
-├── requirements.txt          # 依赖包
-├── examples/                 # 示例代码目录
-│   ├── simple_spider.py      # 简单网页爬虫
-│   ├── blog_spider.py        # 博客文章爬虫
-│   ├── ecommerce_spider.py   # 电商产品爬虫
-│   ├── items.py             # 数据模型定义
-│   └── pipelines.py         # 数据处理管道
-└── output/                  # 输出目录
+├── .gitignore                 # Git忽略文件
+├── examples/                  # 示例代码目录
+│   ├── simple_spider.py       # 简单网页爬虫
+│   ├── blog_spider.py         # 博客文章爬虫
+│   ├── ecommerce_spider.py    # 电商产品爬虫
+│   ├── data_processing.py     # 数据处理和导出
+│   ├── items.py              # 数据模型和管道
+│   └── README.md             # 详细使用说明
+└── output/                   # 输出目录
     ├── simple_data.json
     ├── blog_data.json
-    └── ecommerce_data.json
+    ├── ecommerce_data.json
+    └── sample_data.*
 ```
 
 ## 安装依赖
 
 ```bash
-pip install scrapy
-pip install pandas
+pip install -r requirements.txt
 ```
 
 ## 运行示例
 
-### 1. 简单网页爬虫
+### 方式1：使用Scrapy命令运行
+
+#### 1. 简单网页爬虫
 ```bash
 cd examples
 scrapy runspider simple_spider.py -o ../output/simple_data.json
 ```
 
-### 2. 博客文章爬虫
+#### 2. 博客文章爬虫
 ```bash
 cd examples
 scrapy runspider blog_spider.py -o ../output/blog_data.json
 ```
 
-### 3. 电商产品爬虫
+#### 3. 电商产品爬虫
 ```bash
 cd examples
 scrapy runspider ecommerce_spider.py -o ../output/ecommerce_data.json
+```
+
+### 方式2：直接运行Python文件
+
+每个爬虫文件都包含独立的运行函数，可以直接执行：
+
+```bash
+# 简单爬虫
+python examples/simple_spider.py
+
+# 博客爬虫
+python examples/blog_spider.py
+
+# 电商爬虫
+python examples/ecommerce_spider.py
+
+# 数据处理示例
+python examples/data_processing.py
 ```
 
 ## 示例说明
