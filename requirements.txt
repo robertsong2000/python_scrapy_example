@@ -1,0 +1,4 @@
+scrapy>=2.8.0
+pandas>=1.5.0
+lxml>=4.9.0
+twisted>=22.10.0
