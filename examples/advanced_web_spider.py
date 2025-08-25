@@ -109,9 +109,31 @@ class AdvancedWebSpider(scrapy.Spider):
         # 继续爬取其他页面
         if self.pages_crawled < self.max_pages:
             next_urls = self.get_next_urls_smart(response)
+            print(f"🔍 页面链接分析结果:")
+            print(f"   - 总链接数: {len(response.css('a'))}")
+            print(f"   - 导航链接数: {len(response.css('nav a, .nav a, .navigation a, .menu a, .navbar a'))}")
+            print(f"   - 找到可爬取链接数: {len(next_urls)}")
+            
+            if not next_urls:
+                print("⚠️  未找到可爬取的链接，可能原因:")
+                print("   1. 网站使用JavaScript动态加载内容")
+                print("   2. 网站有反爬虫机制")
+                print("   3. 页面结构不包含标准导航链接")
+                print("   4. 链接选择策略需要调整")
+                
+                # 显示实际找到的链接（用于调试）
+                all_links = response.css('a')
+                print(f"\n🔗 页面实际包含的前10个链接:")
+                for i, link in enumerate(all_links[:10]):
+                    href = link.css('::attr(href)').get()
+                    text = link.css('::text').get()
+                    print(f"   {i+1}. {text[:50] if text else 'No text'} -> {href}")
+            
             for next_url in next_urls:
                 print(f"🔗 发现高质量链接: {next_url}")
                 yield scrapy.Request(next_url, callback=self.parse)
+        else:
+            print(f"✅ 已爬取 {self.pages_crawled} 页，达到最大页面数限制")
     
     def analyze_page_structure(self, response):
         """分析页面结构"""
@@ -363,43 +385,93 @@ class AdvancedWebSpider(scrapy.Spider):
         priority_selectors = [
             ('nav a', 3),           # 导航链接 - 最高优先级
             ('.menu a', 3),         # 菜单链接
+            ('.navbar a', 3),       # 导航栏链接
             ('.toc a', 2),          # 目录链接
             ('.related a', 2),      # 相关链接
-            ('.more a', 1),         # 更多链接
+            ('.more a', 2),         # 更多链接
             ('article a', 1),       # 文章内链接
+            ('.content a', 1),      # 内容区链接
+            ('.list a', 1),         # 列表链接
+            ('ul a', 1),            # 列表项链接
+            ('li a', 1),            # 列表项链接
             ('a', 0)                # 普通链接 - 最低优先级
         ]
         
         url_scores = {}
+        debug_info = {}
         
         for selector, priority in priority_selectors:
+            links_found = 0
             for link in response.css(selector):
                 href = link.css('::attr(href)').get()
                 text = link.css('::text').get()
                 
                 if (href and text and 
                     not href.startswith(('javascript:', 'mailto:', 'tel:', '#')) and
-                    len(text.strip()) > 3):
+                    len(text.strip()) > 2):  # 降低文本长度要求
+                    
+                    absolute_url = urljoin(response.url, href)
+                    parsed_url = urlparse(absolute_url)
+                    
+                    if (parsed_url.netloc in self.allowed_domains and
+                        absolute_url not in seen_urls and
+                        absolute_url != response.url):  # 避免自循环
+                        
+                        seen_urls.add(absolute_url)
+                        links_found += 1
+                        
+                        # 计算链接分数
+                        score = priority
+                        text_lower = text.lower()
+                        
+                        # InfoQ特定关键词加分
+                        if any(keyword in text_lower for keyword in ['article', '文章', 'news', '新闻', 'tech', '技术']):
+                            score += 3
+                        # 通用关键词加分
+                        elif any(keyword in text_lower for keyword in ['help', 'guide', 'tutorial', 'doc', 'more', '更多']):
+                            score += 2
+                        # 文本长度加分
+                        if len(text.strip()) > 10:
+                            score += 1
+                        # URL路径加分
+                        if any(path in href for path in ['/article', '/news', '/topic', '/category']):
+                            score += 2
+                        
+                        url_scores[absolute_url] = score
+            
+            debug_info[selector] = links_found
+        
+        # 调试信息
+        print(f"🔍 链接选择器统计:")
+        for selector, count in debug_info.items():
+            if count > 0:
+                print(f"   {selector}: {count} 个链接")
+        
+        # 按分数排序并选择最好的链接
+        sorted_urls = sorted(url_scores.items(), key=lambda x: x[1], reverse=True)
+        next_urls = [url for url, score in sorted_urls[:3]]
+        
+        # 如果没有找到高质量链接，尝试更宽松的策略
+        if not next_urls:
+            print("⚠️  无高质量链接，尝试宽松策略...")
+            backup_urls = []
+            for link in response.css('a')[:20]:  # 只检查前20个链接
+                href = link.css('::attr(href)').get()
+                if (href and 
+                    not href.startswith(('javascript:', 'mailto:', 'tel:', '#', 'void(')) and
+                    href not in ['/', response.url]):
                     
                     absolute_url = urljoin(response.url, href)
                     parsed_url = urlparse(absolute_url)
                     
                     if (parsed_url.netloc in self.allowed_domains and
                         absolute_url not in seen_urls):
-                        
-                        seen_urls.add(absolute_url)
-                        # 计算链接分数
-                        score = priority
-                        if any(keyword in text.lower() for keyword in ['help', 'guide', 'tutorial', 'doc']):
-                            score += 2
-                        if len(text.strip()) > 10:
-                            score += 1
-                        
-                        url_scores[absolute_url] = score
-        
-        # 按分数排序并选择最好的链接
-        sorted_urls = sorted(url_scores.items(), key=lambda x: x[1], reverse=True)
-        next_urls = [url for url, score in sorted_urls[:3]]
+                        backup_urls.append(absolute_url)
+                        if len(backup_urls) >= 2:  # 最多2个备用链接
+                            break
+            
+            next_urls = backup_urls
+            print(f"🔄 宽松策略找到 {len(next_urls)} 个链接")
         
         return next_urls
     
